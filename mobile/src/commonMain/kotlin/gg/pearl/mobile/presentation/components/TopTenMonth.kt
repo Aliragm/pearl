@@ -40,7 +40,7 @@ fun TopTenMonth(
             ) {
                 itemsIndexed(games, key = { index, game -> "${game.id}-$index" }) { _, game ->
                     SearchCard(
-                        image = defaultGameCover(),
+                        coverUrl = game.coverUrl,
                         contentDescription = gameCoverDescription(game.name),
                         name = game.name,
                         developer = game.developer,

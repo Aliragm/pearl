@@ -1,6 +1,5 @@
 package gg.pearl.mobile.presentation.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,12 +16,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun ProfileReviewCard(
-    image: DrawableResource,
+    coverUrl: String = "",
     contentDescription: String,
     gameName: String,
     review: String,
@@ -48,8 +45,8 @@ fun ProfileReviewCard(
         modifier = clickModifier,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Image(
-            painter = painterResource(image),
+        GameCoverImage(
+            coverUrl = coverUrl,
             contentDescription = contentDescription,
             contentScale = ContentScale.Crop,
             modifier = Modifier

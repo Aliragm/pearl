@@ -39,7 +39,6 @@ import gg.pearl.mobile.presentation.components.LoadingState
 import gg.pearl.mobile.presentation.components.SearchCard
 import gg.pearl.mobile.presentation.components.StaleDataBanner
 import gg.pearl.mobile.presentation.components.StarRatingBar
-import gg.pearl.mobile.presentation.components.defaultGameCover
 import gg.pearl.mobile.presentation.components.gameCoverDescription
 import gg.pearl.mobile.presentation.state.UiState
 import gg.pearl.mobile.presentation.theme.PearlTheme
@@ -152,7 +151,7 @@ fun SearchScreenContent(
                             ) {
                                 items(filteredGames, key = { it.id }) { game ->
                                     SearchCard(
-                                        image = defaultGameCover(),
+                                        coverUrl = game.coverUrl,
                                         contentDescription = gameCoverDescription(game.name),
                                         name = game.name,
                                         developer = game.developer,
@@ -239,7 +238,7 @@ fun SearchScreenContent(
                         }
                         items(filteredGames, key = { it.id }) { game ->
                             SearchCard(
-                                image = defaultGameCover(),
+                                coverUrl = game.coverUrl,
                                 contentDescription = gameCoverDescription(game.name),
                                 name = game.name,
                                 developer = game.developer,

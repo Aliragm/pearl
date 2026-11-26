@@ -1,6 +1,5 @@
 package gg.pearl.mobile.presentation.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -38,17 +37,16 @@ import gg.pearl.mobile.domain.model.Game
 import gg.pearl.mobile.presentation.components.AppBar
 import gg.pearl.mobile.presentation.components.EmptyState
 import gg.pearl.mobile.presentation.components.ErrorState
+import gg.pearl.mobile.presentation.components.GameCoverImage
 import gg.pearl.mobile.presentation.components.LoadingState
 import gg.pearl.mobile.presentation.components.ReviewCard
 import gg.pearl.mobile.presentation.components.StaleDataBanner
 import gg.pearl.mobile.presentation.components.StarRatingBar
-import gg.pearl.mobile.presentation.components.defaultGameCover
 import gg.pearl.mobile.presentation.components.gameCoverDescription
 import gg.pearl.mobile.presentation.state.UiState
 import gg.pearl.mobile.presentation.theme.PearlTheme
 import gg.pearl.mobile.presentation.viewmodel.GameDetailData
 import gg.pearl.mobile.presentation.viewmodel.GameDetailViewModel
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import kotlin.math.roundToInt
 
@@ -165,7 +163,7 @@ fun GameDetailScreenContent(
                                     ReviewCard(
                                         onNavigateToProfile = { onUserClick(review.userId) },
                                         userName = review.userName,
-                                        image = defaultGameCover(),
+                                        coverUrl = review.gameCoverUrl.ifBlank { game.coverUrl },
                                         contentDescription = gameCoverDescription(review.gameName),
                                         gameName = review.gameName,
                                         title = review.title,
@@ -222,7 +220,7 @@ fun GameDetailScreenContent(
                                 ReviewCard(
                                     onNavigateToProfile = { onUserClick(review.userId) },
                                     userName = review.userName,
-                                    image = defaultGameCover(),
+                                    coverUrl = review.gameCoverUrl.ifBlank { game.coverUrl },
                                     contentDescription = gameCoverDescription(review.gameName),
                                     gameName = review.gameName,
                                     title = review.title,
@@ -246,8 +244,8 @@ private fun GameHeaderSection(
     onWriteReviewClick: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Image(
-            painter = painterResource(defaultGameCover()),
+        GameCoverImage(
+            coverUrl = game.coverUrl,
             contentDescription = gameCoverDescription(game.name),
             contentScale = ContentScale.Crop,
             modifier = Modifier

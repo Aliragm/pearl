@@ -40,7 +40,7 @@ fun LastReviews(
                     ReviewCard(
                         onNavigateToProfile = { onNavigateToProfile(item.userId) },
                         userName = item.userName,
-                        image = defaultGameCover(),
+                        coverUrl = item.gameCoverUrl,
                         contentDescription = gameCoverDescription(item.gameName),
                         gameName = item.gameName,
                         title = item.title,

@@ -34,7 +34,6 @@ import gg.pearl.mobile.presentation.components.ProfileDescription
 import gg.pearl.mobile.presentation.components.ProfileReviewCard
 import gg.pearl.mobile.presentation.components.ProfileTop
 import gg.pearl.mobile.presentation.components.StaleDataBanner
-import gg.pearl.mobile.presentation.components.defaultGameCover
 import gg.pearl.mobile.presentation.components.gameCoverDescription
 import gg.pearl.mobile.presentation.state.UiState
 import gg.pearl.mobile.presentation.theme.PearlTheme
@@ -140,7 +139,7 @@ fun ProfileScreenContent(
                             } else {
                                 items(reviews, key = { it.id }) { review ->
                                     ProfileReviewCard(
-                                        image = defaultGameCover(),
+                                        coverUrl = review.gameCoverUrl,
                                         contentDescription = gameCoverDescription(review.gameName),
                                         gameName = review.gameName,
                                         review = review.content,
@@ -178,7 +177,7 @@ fun ProfileScreenContent(
                         } else {
                             items(reviews, key = { it.id }) { review ->
                                 ProfileReviewCard(
-                                    image = defaultGameCover(),
+                                    coverUrl = review.gameCoverUrl,
                                     contentDescription = gameCoverDescription(review.gameName),
                                     gameName = review.gameName,
                                     review = review.content,

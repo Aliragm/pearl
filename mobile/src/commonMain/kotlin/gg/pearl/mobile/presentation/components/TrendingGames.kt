@@ -1,6 +1,5 @@
 package gg.pearl.mobile.presentation.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,7 +29,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import gg.pearl.mobile.domain.model.Game
-import org.jetbrains.compose.resources.painterResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,12 +77,12 @@ fun TrendingGames(
                     onClick = { onGameClick(item.id) }
                 )
             ) {
-                Image(
+                GameCoverImage(
                     modifier = Modifier
                         .height(205.dp)
                         .fillMaxWidth()
                         .maskClip(MaterialTheme.shapes.extraLarge),
-                    painter = painterResource(defaultGameCover()),
+                    coverUrl = item.coverUrl,
                     contentDescription = gameCoverDescription(item.name),
                     contentScale = ContentScale.Crop
                 )

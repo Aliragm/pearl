@@ -1,6 +1,5 @@
 package gg.pearl.mobile.presentation.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -20,12 +19,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun SearchCard(
-    image: DrawableResource,
+    coverUrl: String = "",
     contentDescription: String,
     name: String,
     developer: String,
@@ -38,8 +35,8 @@ fun SearchCard(
 
     val content: @Composable () -> Unit = {
         Column(modifier = Modifier.padding(8.dp)) {
-            Image(
-                painter = painterResource(image),
+            GameCoverImage(
+                coverUrl = coverUrl,
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
