@@ -42,12 +42,11 @@ class SearchViewModel(
     }
 
     fun onSearchQueryChange(query: String) {
-        _uiState.update { it.copy(query = query) }
-        fetchGames(query)
+        fetchGames(query = query, updateQuery = { query })
     }
 
     fun onSearchSubmit() {
-        fetchGames(_uiState.value.query)
+        fetchGames(query = _uiState.value.query)
     }
 
     fun onPlatformSelected(platform: String?) {
@@ -72,8 +71,7 @@ class SearchViewModel(
     }
 
     fun onClearFilters() {
-        _uiState.update { it.copy(query = "", selectedPlatform = null) }
-        fetchGames("")
+        fetchGames(query = "", updateQuery = { "" }, clearPlatform = true)
     }
 
     fun onPreviewGameSelected(gameId: String) {
@@ -84,9 +82,19 @@ class SearchViewModel(
         fetchGames(_uiState.value.query)
     }
 
-    private fun fetchGames(query: String) {
+    private fun fetchGames(
+        query: String,
+        updateQuery: ((String) -> String)? = null,
+        clearPlatform: Boolean = false,
+    ) {
         searchJob?.cancel()
-        _uiState.update { it.copy(resultsState = UiState.Loading) }
+        _uiState.update { current ->
+            current.copy(
+                query = updateQuery?.invoke(current.query) ?: current.query,
+                selectedPlatform = if (clearPlatform) null else current.selectedPlatform,
+                resultsState = UiState.Loading,
+            )
+        }
         searchJob = viewModelScope.launch {
             val result = if (query.isBlank()) {
                 gameRepository.getGames()
