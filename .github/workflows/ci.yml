@@ -56,6 +56,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Install Linux graphics libraries for Compose UI tests
+        run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1 libfontconfig1
+
       - name: Test Mobile KMP Module
         run: ./gradlew :mobile:desktopTest --no-daemon
 
