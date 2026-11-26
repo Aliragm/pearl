@@ -8,8 +8,9 @@ Repositório unificado da plataforma **Pearl.gg**, desenvolvido como projeto int
 
 ## 🎥 Vídeos de Demonstração
 
-### Sprint 2 — Microsserviço Go, gRPC e Persistência sob Demanda
-* 🎬 **Demonstração completa (5 min):** *(link a adicionar após gravação)*
+### Sprint 2 — Microsserviço Go, gRPC, Persistência sob Demanda e App KMP Conectado
+* 🎬 **Demonstração Backend/gRPC (Web II):** *(link a adicionar após gravação)*
+* 📱 **Demonstração Mobile KMP Offline-First (Dispositivos Móveis):** *(link a adicionar após gravação)*
 
 ### Sprint 1 (T10)
 * 🌐 **Web II (DIM0547 — Backend Kotlin/Ktor, PostgreSQL, Flyway, Clean Architecture, Problem Details e OpenAPI):**  
@@ -28,6 +29,7 @@ pearl/
 │   ├── buf.gen.yaml
 │   └── pearl/catalog/v1/game.proto
 ├── docs/                            # Documentação e Decisões Arquiteturais
+│   ├── arquitetura.md               # Arquitetura em camadas, fluxo Ktor → Compose e offline
 │   ├── proposta.md
 │   └── decisoes/
 │       ├── 0001-microservico-ingestor-go-grpc.md
@@ -46,10 +48,15 @@ pearl/
 │       └── server/                  # Servidor gRPC (:8081), Health Check e testes com bufconn
 ├── mobile/                          # Aplicativo Móvel (Kotlin Multiplatform / Compose)
 │   ├── src/
-│   │   ├── commonMain/              # Regras de negócio e UI compartilhadas (Android/iOS/Desktop)
-│   │   ├── androidMain/             # Específico Android
-│   │   ├── iosMain/                 # Específico iOS
-│   │   └── desktopMain/             # Específico Desktop (Hot Reload)
+│   │   ├── commonMain/kotlin/gg/pearl/mobile/
+│   │   │   ├── domain/              # Entidades puras, AppFailure, validações e interfaces de repositório
+│   │   │   ├── data/                # Cliente Ktor, DTOs, mappers, cache DataStore e repositórios
+│   │   │   ├── presentation/        # ViewModels, UiState selado, telas, componentes e tema
+│   │   │   └── di/                  # Módulo Koin (appModule)
+│   │   ├── commonTest/              # Testes de DI, MockEngine/DataStore, Turbine e Compose UI Test
+│   │   ├── androidMain/             # Específico Android (URL 10.0.2.2, filesDir, Manifest)
+│   │   ├── iosMain/                 # Específico iOS (Darwin, NSDocumentDirectory)
+│   │   └── desktopMain/             # Específico Desktop (CIO, ~/.pearl-mobile)
 │   └── build.gradle.kts
 ├── .github/workflows/ci.yml         # Pipeline de CI (Buf lint, Go, Backend Ktor, Mobile KMP)
 ├── docker-compose.yml               # Orquestração PostgreSQL + ingestor-go + backend
@@ -115,9 +122,28 @@ cd services/ingestor-go && go test -v -race ./...
 
 ### 4. Aplicativo Móvel — KMP / Compose Multiplatform (DIM0524)
 
-Para executar a versão Desktop (com *Hot Reload* / redimensionamento de janela para testar as 2 classes de largura):
+Consulte a arquitetura detalhada em [docs/arquitetura.md](docs/arquitetura.md).
+
+#### Pré-requisitos
+* **JDK 21** instalado (`JAVA_HOME` configurado);
+* Backend do Pearl.gg em execução (via `docker compose up -d` ou `./gradlew :backend:run`) na porta `8080` para testar os fluxos online;
+* Para gerar/instalar o APK Android: **Android SDK** (`compileSdk = 35`) configurado em `local.properties` ou `ANDROID_HOME`.
+
+#### Como apontar para o backend
+* **Desktop:** usa `http://localhost:8080` por padrão. Para apontar para um servidor remoto ou outra porta, defina a variável de ambiente `PEARL_API_URL` ou a property `-Dpearl.api.url=https://seu-backend`.
+* **Emulador Android:** usa `http://10.0.2.2:8080` por padrão (apontando para o `localhost` da máquina hospedeira), com `INTERNET` e `usesCleartextTraffic="true"` habilitados no `AndroidManifest.xml`.
+* **Cache Offline (DataStore):** salvo automaticamente em `~/.pearl-mobile/pearl_cache.preferences_pb` (Desktop), `context.filesDir` (Android) e `NSDocumentDirectory` (iOS).
+
+#### Comandos de execução, testes e APK de debug
 ```bash
+# Executar o app Desktop (com redimensionamento para testar layout compacto e expandido)
 ./gradlew :mobile:run
+
+# Rodar todos os testes automatizados do mobile (DI, MockEngine/DataStore, ViewModels/Turbine e Compose UI Test)
+./gradlew :mobile:desktopTest --no-daemon
+
+# Gerar APK de debug (saída em mobile/build/outputs/apk/debug/mobile-debug.apk)
+./gradlew :mobile:assembleDebug
 ```
 
 ---
