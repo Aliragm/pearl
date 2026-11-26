@@ -47,13 +47,27 @@ kotlin {
             implementation(libs.compose.adaptive)
             implementation(compose.materialIconsExtended)
             implementation(libs.navigation.compose)
+            implementation(libs.lifecycle.viewmodel.compose)
+            implementation(libs.lifecycle.runtime.compose)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(ktorLibs.client.core)
+            implementation(ktorLibs.client.contentNegotiation)
+            implementation(ktorLibs.serialization.kotlinx.json)
+            implementation(libs.datastore.preferences.core)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(ktorLibs.client.mock)
         }
         val desktopMain by getting {
             dependencies {
                 implementation(compose.desktop.currentOs)
+                implementation(libs.kotlinx.coroutines.swing)
+                implementation(ktorLibs.client.cio)
             }
         }
         val androidMain by getting {
@@ -61,6 +75,12 @@ kotlin {
                 implementation(compose.preview)
                 implementation(compose.uiTooling)
                 implementation(libs.androidx.activity.compose)
+                implementation(ktorLibs.client.okhttp)
+            }
+        }
+        findByName("iosMain")?.apply {
+            dependencies {
+                implementation(ktorLibs.client.darwin)
             }
         }
     }
