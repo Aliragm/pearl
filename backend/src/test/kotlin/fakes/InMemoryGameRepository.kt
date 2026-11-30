@@ -1,7 +1,7 @@
 package gg.pearl.fakes
 
-import gg.pearl.dto.UpdateGameDTO
 import gg.pearl.model.Game
+import gg.pearl.model.GameUpdate
 import gg.pearl.model.enums.Platform
 import gg.pearl.repository.GameRepository
 import java.util.concurrent.ConcurrentHashMap
@@ -57,16 +57,16 @@ class InMemoryGameRepository : GameRepository {
         return toStore
     }
 
-    override suspend fun updateGame(id: Uuid, dto: UpdateGameDTO): Game? {
+    override suspend fun updateGame(id: Uuid, update: GameUpdate): Game? {
         val existing = storage[id] ?: return null
         val updated = existing.copy(
-            externalId = dto.externalId ?: existing.externalId,
-            cover = dto.cover ?: existing.cover,
-            summary = dto.summary ?: existing.summary,
-            name = dto.name ?: existing.name,
-            developer = dto.developer ?: existing.developer,
-            platform = dto.platform?.distinct() ?: existing.platform,
-            meanScore = dto.meanScore ?: existing.meanScore
+            externalId = update.externalId ?: existing.externalId,
+            cover = update.cover ?: existing.cover,
+            summary = update.summary ?: existing.summary,
+            name = update.name ?: existing.name,
+            developer = update.developer ?: existing.developer,
+            platform = update.platform?.distinct() ?: existing.platform,
+            meanScore = update.meanScore ?: existing.meanScore
         )
         storage[id] = updated
         return updated

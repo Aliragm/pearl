@@ -1,7 +1,7 @@
 package gg.pearl.repository
 
-import gg.pearl.dto.UpdateGameDTO
 import gg.pearl.model.Game
+import gg.pearl.model.GameUpdate
 import gg.pearl.model.enums.Platform
 import kotlin.uuid.Uuid
 
@@ -19,6 +19,6 @@ interface GameRepository {
     suspend fun getGameByExternalId(externalId: Int): Game?
     suspend fun findOrCreateByExternalId(game: Game): Game
     suspend fun createGame(game: Game): Game?
-    suspend fun updateGame(id: Uuid, dto: UpdateGameDTO): Game?
+    suspend fun updateGame(id: Uuid, update: GameUpdate): Game?
     suspend fun deleteGame(id: Uuid): Boolean
 }

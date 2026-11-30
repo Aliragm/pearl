@@ -1,9 +1,8 @@
 package gg.pearl.service
 
-import gg.pearl.dto.GameDTO
-import gg.pearl.dto.UpdateGameDTO
 import gg.pearl.fakes.InMemoryGameRepository
 import gg.pearl.model.Game
+import gg.pearl.model.GameUpdate
 import gg.pearl.model.enums.Platform
 import gg.pearl.model.port.CatalogSearchResult
 import gg.pearl.model.port.GameCatalogPort
@@ -23,7 +22,7 @@ class GameServiceTest {
 
     @Test
     fun `test create game and retrieve by id`() = runBlocking {
-        val request = GameDTO(
+        val request = Game(
             name = "Elden Ring",
             developer = "FromSoftware",
             platform = listOf(Platform.PC, Platform.PLAYSTATION, Platform.XBOX),
@@ -32,7 +31,7 @@ class GameServiceTest {
 
         val created = gameService.createGame(request)
         assertNotNull(created)
-        val gameId = requireNotNull(created.id)
+        val gameId = created.id
         assertEquals("Elden Ring", created.name)
         assertEquals(3, created.platform.size)
         assertEquals(9.6, created.meanScore)
@@ -44,21 +43,18 @@ class GameServiceTest {
 
     @Test
     fun `test get games with developer, platform and minScore filters`() = runBlocking {
-        gameService.createGame(GameDTO(name = "Bloodborne", developer = "FromSoftware", platform = listOf(Platform.PLAYSTATION), meanScore = 9.2))
-        gameService.createGame(GameDTO(name = "Dark Souls 3", developer = "FromSoftware", platform = listOf(Platform.PC, Platform.PLAYSTATION), meanScore = 8.9))
-        gameService.createGame(GameDTO(name = "Zelda: BotW", developer = "Nintendo", platform = listOf(Platform.NINTENDO), meanScore = 9.7))
-        gameService.createGame(GameDTO(name = "Super Mario Odyssey", developer = "Nintendo", platform = listOf(Platform.NINTENDO), meanScore = 9.7))
+        gameService.createGame(Game(name = "Bloodborne", developer = "FromSoftware", platform = listOf(Platform.PLAYSTATION), meanScore = 9.2))
+        gameService.createGame(Game(name = "Dark Souls 3", developer = "FromSoftware", platform = listOf(Platform.PC, Platform.PLAYSTATION), meanScore = 8.9))
+        gameService.createGame(Game(name = "Zelda: BotW", developer = "Nintendo", platform = listOf(Platform.NINTENDO), meanScore = 9.7))
+        gameService.createGame(Game(name = "Super Mario Odyssey", developer = "Nintendo", platform = listOf(Platform.NINTENDO), meanScore = 9.7))
 
-        // Filter by developer "FromSoftware"
         val fromSoftGames = gameService.getGames(developer = "FromSoftware")
         assertEquals(2, fromSoftGames.total)
         assertTrue(fromSoftGames.items.all { it.developer == "FromSoftware" })
 
-        // Filter by platform "PLAYSTATION"
         val psGames = gameService.getGames(platform = Platform.PLAYSTATION)
         assertEquals(2, psGames.total)
 
-        // Filter by minScore >= 9.5
         val topGames = gameService.getGames(minScore = 9.5)
         assertEquals(2, topGames.total)
         assertTrue(topGames.items.all { it.meanScore >= 9.5 })
@@ -67,12 +63,12 @@ class GameServiceTest {
     @Test
     fun `test update game partial fields`() = runBlocking {
         val created = gameService.createGame(
-            GameDTO(name = "Cyberpunk 2077", developer = "CD Projekt Red", platform = listOf(Platform.PC), meanScore = 7.0)
+            Game(name = "Cyberpunk 2077", developer = "CD Projekt Red", platform = listOf(Platform.PC), meanScore = 7.0)
         )!!
 
         val updated = gameService.updateGame(
-            created.id!!,
-            UpdateGameDTO(meanScore = 8.8, platform = listOf(Platform.PC, Platform.PLAYSTATION, Platform.XBOX))
+            created.id,
+            GameUpdate(meanScore = 8.8, platform = listOf(Platform.PC, Platform.PLAYSTATION, Platform.XBOX))
         )
 
         assertNotNull(updated)
@@ -84,9 +80,9 @@ class GameServiceTest {
     @Test
     fun `test delete game`() = runBlocking {
         val created = gameService.createGame(
-            GameDTO(name = "Half-Life 2", developer = "Valve", platform = listOf(Platform.PC), meanScore = 9.6)
+            Game(name = "Half-Life 2", developer = "Valve", platform = listOf(Platform.PC), meanScore = 9.6)
         )!!
-        val gameId = requireNotNull(created.id)
+        val gameId = created.id
 
         val deleted = gameService.deleteGame(gameId)
         assertTrue(deleted)
@@ -140,10 +136,11 @@ class GameServiceTest {
 
         assertFalse(result.fromFallback)
         assertEquals(2L, result.page.total)
-        assertEquals(persisted.id, result.page.items[0].id)
-        assertEquals(4.9, result.page.items[0].meanScore)
-        assertNull(result.page.items[1].id)
-        assertEquals(9999, result.page.items[1].externalId)
+        assertTrue(result.page.items[0].isPersisted)
+        assertEquals(persisted.id, result.page.items[0].game.id)
+        assertEquals(4.9, result.page.items[0].game.meanScore)
+        assertFalse(result.page.items[1].isPersisted)
+        assertEquals(9999, result.page.items[1].game.externalId)
         assertNull(fakeRepo.getGameByExternalId(9999))
     }
 
@@ -170,7 +167,8 @@ class GameServiceTest {
 
             assertTrue(result.fromFallback)
             assertEquals(1L, result.page.total)
-            assertEquals("The Legend of Zelda", result.page.items.first().name)
+            assertTrue(result.page.items.first().isPersisted)
+            assertEquals("The Legend of Zelda", result.page.items.first().game.name)
         }
     }
 }

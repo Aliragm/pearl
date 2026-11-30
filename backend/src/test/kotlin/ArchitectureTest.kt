@@ -11,7 +11,7 @@ class ArchitectureTest {
     @Test
     fun `domain layer must not depend on frameworks or infrastructure`() {
         Konsist
-            .scopeFromPackage("gg.pearl.model..")
+            .scopeFromPackage("gg.pearl.model..", sourceSetName = "main")
             .files
             .assertFalse { file ->
                 file.hasImport { import ->
@@ -23,6 +23,8 @@ class ArchitectureTest {
                     import.name.startsWith("io.grpc") ||
                     import.name.startsWith("com.google.protobuf") ||
                     import.name.startsWith("pearl.catalog") ||
+                    import.name.startsWith("kotlinx.serialization") ||
+                    import.name.startsWith("gg.pearl.dto") ||
                     import.name.startsWith("gg.pearl.infrastructure") ||
                     import.name.startsWith("gg.pearl.controller") ||
                     import.name.startsWith("gg.pearl.service") ||
@@ -52,13 +54,14 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `services must not depend on web framework or controllers`() {
+    fun `services must not depend on web framework, HTTP DTOs, or controllers`() {
         Konsist
-            .scopeFromPackage("gg.pearl.service..")
+            .scopeFromPackage("gg.pearl.service..", sourceSetName = "main")
             .files
             .assertFalse { file ->
                 file.hasImport { import ->
                     import.name.startsWith("io.ktor.server") ||
+                    import.name.startsWith("gg.pearl.dto") ||
                     import.name.startsWith("gg.pearl.controller") ||
                     import.name.startsWith("io.grpc") ||
                     import.name.startsWith("com.google.protobuf") ||
@@ -69,9 +72,22 @@ class ArchitectureTest {
     }
 
     @Test
+    fun `repositories must not depend on HTTP DTOs or web framework`() {
+        Konsist
+            .scopeFromPackage("gg.pearl.repository..", sourceSetName = "main")
+            .files
+            .assertFalse { file ->
+                file.hasImport { import ->
+                    import.name.startsWith("gg.pearl.dto") ||
+                    import.name.startsWith("io.ktor")
+                }
+            }
+    }
+
+    @Test
     fun `controllers must not depend directly on database tables or repository implementations`() {
         Konsist
-            .scopeFromPackage("gg.pearl.controller..")
+            .scopeFromPackage("gg.pearl.controller..", sourceSetName = "main")
             .files
             .assertFalse { file ->
                 file.hasImport { import ->
@@ -84,7 +100,7 @@ class ArchitectureTest {
     @Test
     fun `repository interfaces must not depend on database framework`() {
         Konsist
-            .scopeFromPackage("gg.pearl.repository")
+            .scopeFromPackage("gg.pearl.repository", sourceSetName = "main")
             .interfaces()
             .assertFalse { inter ->
                 inter.containingFile.hasImport { import ->

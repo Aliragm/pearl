@@ -1,8 +1,8 @@
 package gg.pearl.service
 
-import gg.pearl.dto.UpdateUserDTO
-import gg.pearl.dto.UserDTO
 import gg.pearl.fakes.InMemoryUserRepository
+import gg.pearl.model.User
+import gg.pearl.model.UserUpdate
 import kotlinx.coroutines.runBlocking
 import kotlin.test.*
 import kotlin.uuid.Uuid
@@ -19,7 +19,7 @@ class UserServiceTest {
 
     @Test
     fun `test create user and retrieve by id and email`() = runBlocking {
-        val request = UserDTO(
+        val request = User(
             name = "Aloy",
             email = "aloy@horizon.com",
             password = "SecretPassword123"
@@ -27,7 +27,7 @@ class UserServiceTest {
 
         val created = userService.createUser(request)
         assertNotNull(created)
-        val userId = requireNotNull(created.id)
+        val userId = created.id
         assertEquals("Aloy", created.name)
         assertEquals("aloy@horizon.com", created.email)
 
@@ -42,7 +42,7 @@ class UserServiceTest {
 
     @Test
     fun `test create user with duplicate email fails`() = runBlocking {
-        val request = UserDTO(
+        val request = User(
             name = "Gordon Freeman",
             email = "gordon@blackmesa.gov",
             password = "CrowbarPassword"
@@ -57,19 +57,17 @@ class UserServiceTest {
 
     @Test
     fun `test get users with name and email filters and pagination`() = runBlocking {
-        userService.createUser(UserDTO(name = "Mario", email = "mario@nintendo.com", password = "pass"))
-        userService.createUser(UserDTO(name = "Luigi", email = "luigi@nintendo.com", password = "pass"))
-        userService.createUser(UserDTO(name = "Peach", email = "peach@mushroom.com", password = "pass"))
-        userService.createUser(UserDTO(name = "Bowser", email = "bowser@castle.com", password = "pass"))
+        userService.createUser(User(name = "Mario", email = "mario@nintendo.com", password = "pass"))
+        userService.createUser(User(name = "Luigi", email = "luigi@nintendo.com", password = "pass"))
+        userService.createUser(User(name = "Peach", email = "peach@mushroom.com", password = "pass"))
+        userService.createUser(User(name = "Bowser", email = "bowser@castle.com", password = "pass"))
 
-        // Filter by email domain "nintendo.com"
         val nintendoUsers = userService.getUsers(email = "nintendo.com", page = 1, size = 10)
         assertEquals(2, nintendoUsers.total)
         assertEquals(2, nintendoUsers.items.size)
         assertTrue(nintendoUsers.items.any { it.name == "Mario" })
         assertTrue(nintendoUsers.items.any { it.name == "Luigi" })
 
-        // Pagination: page 1 size 2 of all 4 users
         val page1 = userService.getUsers(page = 1, size = 2)
         assertEquals(4, page1.total)
         assertEquals(2, page1.items.size)
@@ -77,7 +75,6 @@ class UserServiceTest {
         assertEquals(2, page1.size)
         assertEquals(2, page1.totalPages)
 
-        // Page 2
         val page2 = userService.getUsers(page = 2, size = 2)
         assertEquals(4, page2.total)
         assertEquals(2, page2.items.size)
@@ -87,12 +84,12 @@ class UserServiceTest {
     @Test
     fun `test update user partial fields`() = runBlocking {
         val created = userService.createUser(
-            UserDTO(name = "Samus Aran", email = "samus@metroid.com", password = "pass")
+            User(name = "Samus Aran", email = "samus@metroid.com", password = "pass")
         )!!
 
         val updated = userService.updateUser(
-            created.id!!,
-            UpdateUserDTO(name = "Samus Aran (Zero Suit)")
+            created.id,
+            UserUpdate(name = "Samus Aran (Zero Suit)")
         )
 
         assertNotNull(updated)
@@ -103,9 +100,9 @@ class UserServiceTest {
     @Test
     fun `test delete user returns true for existing and false for non-existing`() = runBlocking {
         val created = userService.createUser(
-            UserDTO(name = "Kratos", email = "kratos@sparta.com", password = "pass")
+            User(name = "Kratos", email = "kratos@sparta.com", password = "pass")
         )!!
-        val userId = requireNotNull(created.id)
+        val userId = created.id
 
         val deleted = userService.deleteUser(userId)
         assertTrue(deleted)

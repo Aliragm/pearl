@@ -1,7 +1,9 @@
 package gg.pearl.dto
 
+import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
+@Serializable
 data class PostDTO(
     val id: Uuid? = null,
     val userId: Uuid,
@@ -12,6 +14,7 @@ data class PostDTO(
     val score: Double
 )
 
+@Serializable
 data class UpdatePostDTO(
     val title: String? = null,
     val content: String? = null,

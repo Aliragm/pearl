@@ -1,7 +1,7 @@
 package gg.pearl.repository
 
-import gg.pearl.dto.UpdatePostDTO
 import gg.pearl.model.Post
+import gg.pearl.model.PostUpdate
 import gg.pearl.repository.tables.GameTable
 import gg.pearl.repository.tables.PostDAO
 import gg.pearl.repository.tables.PostTable
@@ -88,12 +88,12 @@ class PostRepositoryImpl : PostRepository {
         }
     }
 
-    override suspend fun updatePost(id: Uuid, dto: UpdatePostDTO): Post? {
+    override suspend fun updatePost(id: Uuid, update: PostUpdate): Post? {
         return withTransaction {
             val entity = PostDAO.findById(id.toJavaUuid()) ?: return@withTransaction null
-            dto.title?.let { entity.title = it }
-            dto.content?.let { entity.content = it }
-            dto.score?.let { entity.score = it }
+            update.title?.let { entity.title = it }
+            update.content?.let { entity.content = it }
+            update.score?.let { entity.score = it }
             daoToModel(entity)
         }
     }

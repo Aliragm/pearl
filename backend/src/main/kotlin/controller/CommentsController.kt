@@ -1,7 +1,12 @@
 package gg.pearl.controller
 
 import gg.pearl.dto.CommentsDTO
+import gg.pearl.dto.PageResponse
+import gg.pearl.dto.ProblemDetails
 import gg.pearl.dto.UpdateCommentDTO
+import gg.pearl.dto.toDTO
+import gg.pearl.dto.toDomain
+import gg.pearl.dto.toPageResponse
 import gg.pearl.dto.validate
 import gg.pearl.exceptions.BadRequestException
 import gg.pearl.exceptions.InvalidUuidException
@@ -10,6 +15,7 @@ import gg.pearl.exceptions.NotFoundException
 import gg.pearl.service.CommentsService
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.openapi.jsonSchema
 import io.ktor.server.plugins.di.dependencies
 import io.ktor.server.request.receive
 import io.ktor.server.response.header
@@ -38,12 +44,21 @@ fun Route.commentsController() {
                 throw InvalidUuidException("The comment UUID format is invalid.")
             }
 
-            val comment = commentsService.getCommentById(uuid)
+            val comment = commentsService.getCommentById(uuid)?.toDTO()
                 ?: throw NotFoundException("Comment with id $uuid was not found.")
             call.respond(HttpStatusCode.OK, comment)
         }.describe {
+            tag("Comments")
             summary = "Get comment by ID"
             description = "Fetches a single comment by UUID."
+            parameters {
+                path("id") { schema = jsonSchema<String>(); description = "Comment UUID" }
+            }
+            responses {
+                HttpStatusCode.OK { schema = jsonSchema<CommentsDTO>() }
+                HttpStatusCode.BadRequest { schema = jsonSchema<ProblemDetails>() }
+                HttpStatusCode.NotFound { schema = jsonSchema<ProblemDetails>() }
+            }
         }
 
         get("/post/{postId}") {
@@ -71,25 +86,47 @@ fun Route.commentsController() {
                 content = content,
                 page = page,
                 size = size
-            )
+            ).toPageResponse { it.toDTO() }
             call.response.header("X-Total-Count", response.total.toString())
             call.respond(HttpStatusCode.OK, response)
         }.describe {
+            tag("Comments")
             summary = "List comments for a post (paginated with filters)"
             description = "Returns paginated comments belonging to a specific post, filtered by userId and content."
+            parameters {
+                path("postId") { schema = jsonSchema<String>(); description = "Post UUID" }
+                query("userId") { schema = jsonSchema<String>(); required = false; description = "Filter by author UUID" }
+                query("content") { schema = jsonSchema<String>(); required = false; description = "Filter by content substring" }
+                query("page") { schema = jsonSchema<Int>(); required = false; description = "Page number (default: 1)" }
+                query("size") { schema = jsonSchema<Int>(); required = false; description = "Page size (default: 10, max: 50)" }
+            }
+            responses {
+                HttpStatusCode.OK { schema = jsonSchema<PageResponse<CommentsDTO>>() }
+                HttpStatusCode.BadRequest { schema = jsonSchema<ProblemDetails>() }
+            }
         }
 
         post {
             val request = call.receive<CommentsDTO>()
             request.validate()
 
-            val created = commentsService.createComment(request)
+            val created = commentsService.createComment(request.toDomain())?.toDTO()
                 ?: throw BadRequestException("Could not create comment")
             call.response.header(HttpHeaders.Location, "/comments/${created.id}")
             call.respond(HttpStatusCode.Created, created)
         }.describe {
+            tag("Comments")
             summary = "Create a comment"
             description = "Validates and creates a comment on a post."
+            requestBody {
+                required = true
+                schema = jsonSchema<CommentsDTO>()
+            }
+            responses {
+                HttpStatusCode.Created { schema = jsonSchema<CommentsDTO>() }
+                HttpStatusCode.BadRequest { schema = jsonSchema<ProblemDetails>() }
+                HttpStatusCode.UnprocessableEntity { schema = jsonSchema<ProblemDetails>() }
+            }
         }
 
         patch("/{id}") {
@@ -103,12 +140,26 @@ fun Route.commentsController() {
             val request = call.receive<UpdateCommentDTO>()
             request.validate()
 
-            val updated = commentsService.updateComment(uuid, request)
+            val updated = commentsService.updateComment(uuid, request.toDomain())?.toDTO()
                 ?: throw NotFoundException("Comment with id $uuid was not found.")
             call.respond(HttpStatusCode.OK, updated)
         }.describe {
+            tag("Comments")
             summary = "Update comment by ID"
             description = "Updates comment content and marks it as edited."
+            parameters {
+                path("id") { schema = jsonSchema<String>(); description = "Comment UUID" }
+            }
+            requestBody {
+                required = true
+                schema = jsonSchema<UpdateCommentDTO>()
+            }
+            responses {
+                HttpStatusCode.OK { schema = jsonSchema<CommentsDTO>() }
+                HttpStatusCode.BadRequest { schema = jsonSchema<ProblemDetails>() }
+                HttpStatusCode.NotFound { schema = jsonSchema<ProblemDetails>() }
+                HttpStatusCode.UnprocessableEntity { schema = jsonSchema<ProblemDetails>() }
+            }
         }
 
         delete("/{id}") {
@@ -125,8 +176,17 @@ fun Route.commentsController() {
             }
             call.respond(HttpStatusCode.NoContent)
         }.describe {
+            tag("Comments")
             summary = "Delete comment by ID"
             description = "Deletes an existing comment and returns 204 No Content."
+            parameters {
+                path("id") { schema = jsonSchema<String>(); description = "Comment UUID" }
+            }
+            responses {
+                HttpStatusCode.NoContent { description = "Comment deleted successfully" }
+                HttpStatusCode.BadRequest { schema = jsonSchema<ProblemDetails>() }
+                HttpStatusCode.NotFound { schema = jsonSchema<ProblemDetails>() }
+            }
         }
     }
 }

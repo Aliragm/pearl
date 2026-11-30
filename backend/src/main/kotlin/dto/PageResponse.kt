@@ -1,5 +1,8 @@
 package gg.pearl.dto
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class PageResponse<T>(
     val items: List<T>,
     val page: Int,
