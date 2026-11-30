@@ -8,9 +8,11 @@ Repositório unificado da plataforma **Pearl.gg**, desenvolvido como projeto int
 
 ## 🎥 Vídeos de Demonstração
 
-### Sprint 2 — Microsserviço Go, gRPC, Persistência sob Demanda e App KMP Conectado
-* 🎬 **Demonstração Backend/gRPC (Web II):** *(link a adicionar após gravação)*
-* 📱 **Demonstração Mobile KMP Offline-First (Dispositivos Móveis):** *(link a adicionar após gravação)*
+### Sprint 2 — Microsserviço Go, gRPC e Persistência sob Demanda
+* 🌐 **Web II:**  
+  👉 [Assistir no YouTube (https://youtu.be/odDhDDnrMWA)](https://youtu.be/odDhDDnrMWA)
+* 📱 **Dispositivos Móveis:**  
+  👉 [Assistir no YouTube (https://youtu.be/z9Jh0ahsOfI)](https://youtu.be/z9Jh0ahsOfI)
 
 ### Sprint 1 (T10)
 * 🌐 **Web II (DIM0547 — Backend Kotlin/Ktor, PostgreSQL, Flyway, Clean Architecture, Problem Details e OpenAPI):**  
