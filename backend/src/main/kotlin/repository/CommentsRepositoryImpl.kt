@@ -1,6 +1,6 @@
 package gg.pearl.repository
 
-import gg.pearl.dto.UpdateCommentDTO
+import gg.pearl.model.CommentUpdate
 import gg.pearl.model.Comments
 import gg.pearl.repository.tables.CommentsDAO
 import gg.pearl.repository.tables.CommentsTable
@@ -73,10 +73,10 @@ class CommentsRepositoryImpl : CommentsRepository {
         }
     }
 
-    override suspend fun updateComment(id: Uuid, dto: UpdateCommentDTO): Comments? {
+    override suspend fun updateComment(id: Uuid, update: CommentUpdate): Comments? {
         return withTransaction {
             val entity = CommentsDAO.findById(id.toJavaUuid()) ?: return@withTransaction null
-            dto.content?.let {
+            update.content?.let {
                 entity.content = it
                 entity.isEdited = true
             }

@@ -1,7 +1,7 @@
 package gg.pearl.repository
 
-import gg.pearl.dto.UpdateUserDTO
 import gg.pearl.model.User
+import gg.pearl.model.UserUpdate
 import gg.pearl.repository.tables.UserDAO
 import gg.pearl.repository.tables.UserTable
 import gg.pearl.repository.tables.daoToModel
@@ -94,11 +94,11 @@ class UserRepositoryImpl : UserRepository {
         }
     }
 
-    override suspend fun updateUser(id: Uuid, dto: UpdateUserDTO): User? {
+    override suspend fun updateUser(id: Uuid, update: UserUpdate): User? {
         return withTransaction {
             val entity = UserDAO.findById(id.toJavaUuid()) ?: return@withTransaction null
-            dto.name?.let { entity.name = it }
-            dto.email?.let { entity.email = it }
+            update.name?.let { entity.name = it }
+            update.email?.let { entity.email = it }
             daoToModel(entity)
         }
     }

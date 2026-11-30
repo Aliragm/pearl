@@ -2,6 +2,7 @@ import com.google.protobuf.gradle.*
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
     alias(ktorLibs.plugins.ktor)
     id("com.google.protobuf") version "0.10.1"
 }
@@ -27,6 +28,7 @@ sourceSets {
 
 dependencies {
     implementation(ktorLibs.serialization.jackson)
+    implementation(libs.kotlinx.serialization.json)
     implementation(ktorLibs.server.auth)
     implementation(ktorLibs.server.auth.jwt)
     implementation(ktorLibs.server.config.yaml)

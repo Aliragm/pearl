@@ -1,9 +1,8 @@
 package gg.pearl.service
 
-import gg.pearl.dto.GameDTO
-import gg.pearl.dto.PostDTO
 import gg.pearl.fakes.InMemoryGameRepository
 import gg.pearl.fakes.InMemoryPostRepository
+import gg.pearl.model.CreatePostCommand
 import gg.pearl.model.Game
 import gg.pearl.model.enums.Platform
 import kotlinx.coroutines.runBlocking
@@ -28,7 +27,7 @@ class PostServiceTest {
     @Test
     fun `createPost persists external game on demand and reuses it on subsequent reviews`() = runBlocking {
         val userId = Uuid.random()
-        val externalGame = GameDTO(
+        val externalGame = Game(
             externalId = 1022,
             name = "The Legend of Zelda",
             developer = "Nintendo",
@@ -38,16 +37,16 @@ class PostServiceTest {
         )
 
         val firstPost = postService.createPost(
-            PostDTO(
+            CreatePostCommand(
                 userId = userId,
-                game = externalGame,
+                externalGame = externalGame,
                 title = "Masterpiece",
                 content = "Incredible dungeon design.",
                 score = 5.0
             )
         )
         assertNotNull(firstPost)
-        val createdGameId = assertNotNull(firstPost.gameId)
+        val createdGameId = firstPost.gameId
 
         val persistedGame = gameRepo.getGameByExternalId(1022)
         assertNotNull(persistedGame)
@@ -55,9 +54,9 @@ class PostServiceTest {
         assertEquals("The Legend of Zelda", persistedGame.name)
 
         val secondPost = postService.createPost(
-            PostDTO(
+            CreatePostCommand(
                 userId = Uuid.random(),
-                game = externalGame,
+                externalGame = externalGame,
                 title = "Still great",
                 content = "Timeless classic.",
                 score = 4.5
@@ -82,7 +81,7 @@ class PostServiceTest {
         )!!
 
         val created = postService.createPost(
-            PostDTO(
+            CreatePostCommand(
                 userId = Uuid.random(),
                 gameId = existingGame.id,
                 title = "Great roguelike",

@@ -1,6 +1,9 @@
 package gg.pearl.dto
 
-data class UpdateUserDTO (
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class UpdateUserDTO(
     val name: String? = null,
     val email: String? = null
 )

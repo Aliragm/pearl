@@ -1,6 +1,6 @@
 package gg.pearl.mobile
 
-import gg.pearl.mobile.screens.validateReviewForm
+import gg.pearl.mobile.domain.validation.validateReviewForm
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull

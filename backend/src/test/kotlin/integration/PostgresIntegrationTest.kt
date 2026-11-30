@@ -2,9 +2,8 @@ package gg.pearl.integration
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
-import gg.pearl.dto.GameDTO
-import gg.pearl.dto.PostDTO
 import gg.pearl.model.Comments
+import gg.pearl.model.CreatePostCommand
 import gg.pearl.model.Follows
 import gg.pearl.model.Game
 import gg.pearl.model.Post
@@ -178,7 +177,7 @@ class PostgresIntegrationTest {
         )!!
         val postService = PostService(postRepository, gameRepository)
 
-        val externalGame = GameDTO(
+        val externalGame = Game(
             externalId = 1022,
             name = "The Legend of Zelda",
             developer = "Nintendo",
@@ -188,16 +187,16 @@ class PostgresIntegrationTest {
         )
 
         val createdPost = postService.createPost(
-            PostDTO(
+            CreatePostCommand(
                 userId = user.id,
-                game = externalGame,
+                externalGame = externalGame,
                 title = "Timeless classic",
                 content = "Defined an entire genre.",
                 score = 5.0
             )
         )
         assertNotNull(createdPost)
-        val persistedGameId = assertNotNull(createdPost.gameId)
+        val persistedGameId = createdPost.gameId
 
         val retrieved = gameRepository.getGameByExternalId(1022)
         assertNotNull(retrieved)

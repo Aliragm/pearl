@@ -1,7 +1,7 @@
 package gg.pearl.fakes
 
-import gg.pearl.dto.UpdatePostDTO
 import gg.pearl.model.Post
+import gg.pearl.model.PostUpdate
 import gg.pearl.repository.PostRepository
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.uuid.Uuid
@@ -41,12 +41,12 @@ class InMemoryPostRepository : PostRepository {
         return post
     }
 
-    override suspend fun updatePost(id: Uuid, dto: UpdatePostDTO): Post? {
+    override suspend fun updatePost(id: Uuid, update: PostUpdate): Post? {
         val existing = storage[id] ?: return null
         val updated = existing.copy(
-            title = dto.title ?: existing.title,
-            content = dto.content ?: existing.content,
-            score = dto.score ?: existing.score
+            title = update.title ?: existing.title,
+            content = update.content ?: existing.content,
+            score = update.score ?: existing.score
         )
         storage[id] = updated
         return updated

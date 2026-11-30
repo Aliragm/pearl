@@ -1,9 +1,9 @@
 package gg.pearl.service
 
-import gg.pearl.dto.GameDTO
-import gg.pearl.dto.PageResponse
-import gg.pearl.dto.UpdateGameDTO
 import gg.pearl.model.Game
+import gg.pearl.model.GameSearchEntry
+import gg.pearl.model.GameUpdate
+import gg.pearl.model.PageResult
 import gg.pearl.model.enums.Platform
 import gg.pearl.model.port.CatalogSearchResult
 import gg.pearl.model.port.GameCatalogPort
@@ -11,7 +11,7 @@ import gg.pearl.repository.GameRepository
 import kotlin.uuid.Uuid
 
 data class GameSearchResult(
-    val page: PageResponse<GameDTO>,
+    val page: PageResult<GameSearchEntry>,
     val fromFallback: Boolean
 )
 
@@ -27,12 +27,14 @@ class GameService(
         minScore: Double? = null,
         page: Int = 1,
         size: Int = 10
-    ): PageResponse<GameDTO> {
-        val (games, total) = gameRepository.getGames(name, developer, platform, minScore, page, size)
-        return PageResponse(
-            items = games.map(::convertGameToDTO),
-            page = page.coerceAtLeast(1),
-            size = size.coerceIn(1, 50),
+    ): PageResult<Game> {
+        val safePage = page.coerceAtLeast(1)
+        val safeSize = size.coerceIn(1, 50)
+        val (games, total) = gameRepository.getGames(name, developer, platform, minScore, safePage, safeSize)
+        return PageResult(
+            items = games,
+            page = safePage,
+            size = safeSize,
             total = total
         )
     }
@@ -55,25 +57,16 @@ class GameService(
                         gameRepository.getGameByExternalId(extId)
                     }
                     if (persisted != null) {
-                        convertGameToDTO(persisted)
+                        GameSearchEntry(game = persisted, isPersisted = true)
                     } else {
-                        GameDTO(
-                            id = null,
-                            externalId = externalGame.externalId,
-                            cover = externalGame.cover,
-                            summary = externalGame.summary,
-                            platform = externalGame.platform,
-                            name = externalGame.name,
-                            developer = externalGame.developer,
-                            meanScore = externalGame.meanScore
-                        )
+                        GameSearchEntry(game = externalGame, isPersisted = false)
                     }
                 }
                 val total = enriched.size.toLong()
                 val offset = (safePage - 1) * safeSize
                 val paged = enriched.drop(offset).take(safeSize)
                 GameSearchResult(
-                    page = PageResponse(
+                    page = PageResult(
                         items = paged,
                         page = safePage,
                         size = safeSize,
@@ -85,67 +78,32 @@ class GameService(
             is CatalogSearchResult.Unavailable -> {
                 val localPage = getGames(name = query, page = safePage, size = safeSize)
                 GameSearchResult(
-                    page = localPage,
+                    page = PageResult(
+                        items = localPage.items.map { GameSearchEntry(game = it, isPersisted = true) },
+                        page = localPage.page,
+                        size = localPage.size,
+                        total = localPage.total,
+                        totalPages = localPage.totalPages
+                    ),
                     fromFallback = true
                 )
             }
         }
     }
 
-    suspend fun getGameById(id: Uuid): GameDTO? {
-        return gameRepository.getGameById(id)?.let(::convertGameToDTO)
+    suspend fun getGameById(id: Uuid): Game? {
+        return gameRepository.getGameById(id)
     }
 
-    suspend fun createGame(game: GameDTO): GameDTO? {
-        val newGame = convertDTOToGame(game)
-        val result = gameRepository.createGame(newGame)
-        return result?.let(::convertGameToDTO)
+    suspend fun createGame(game: Game): Game? {
+        return gameRepository.createGame(game)
     }
 
-    suspend fun updateGame(id: Uuid, dto: UpdateGameDTO): GameDTO? {
-        val updated = gameRepository.updateGame(id, dto)
-        return updated?.let(::convertGameToDTO)
+    suspend fun updateGame(id: Uuid, update: GameUpdate): Game? {
+        return gameRepository.updateGame(id, update)
     }
 
     suspend fun deleteGame(id: Uuid): Boolean {
         return gameRepository.deleteGame(id)
-    }
-
-    private fun convertDTOToGame(dto: GameDTO): Game {
-        return if (dto.id != null) {
-            Game(
-                id = dto.id,
-                externalId = dto.externalId,
-                cover = dto.cover,
-                summary = dto.summary,
-                platform = dto.platform,
-                name = dto.name,
-                developer = dto.developer,
-                meanScore = dto.meanScore
-            )
-        } else {
-            Game(
-                externalId = dto.externalId,
-                cover = dto.cover,
-                summary = dto.summary,
-                platform = dto.platform,
-                name = dto.name,
-                developer = dto.developer,
-                meanScore = dto.meanScore
-            )
-        }
-    }
-
-    private fun convertGameToDTO(game: Game): GameDTO {
-        return GameDTO(
-            id = game.id,
-            externalId = game.externalId,
-            cover = game.cover,
-            summary = game.summary,
-            platform = game.platform,
-            name = game.name,
-            developer = game.developer,
-            meanScore = game.meanScore
-        )
     }
 }

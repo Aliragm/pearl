@@ -1,7 +1,7 @@
 package gg.pearl.repository
 
-import gg.pearl.dto.UpdateGameDTO
 import gg.pearl.model.Game
+import gg.pearl.model.GameUpdate
 import gg.pearl.model.enums.Platform
 import gg.pearl.repository.tables.GameDAO
 import gg.pearl.repository.tables.GamePlatformsTable
@@ -147,21 +147,21 @@ class GameRepositoryImpl : GameRepository {
         }
     }
 
-    override suspend fun updateGame(id: Uuid, dto: UpdateGameDTO): Game? {
+    override suspend fun updateGame(id: Uuid, update: GameUpdate): Game? {
         return withTransaction {
             val javaUuid = id.toJavaUuid()
             val entity = GameDAO.findById(javaUuid) ?: return@withTransaction null
 
-            dto.externalId?.let { entity.externalId = it }
-            dto.cover?.let { entity.cover = it }
-            dto.name?.let { entity.name = it }
-            dto.summary?.let { entity.summary = it }
-            dto.developer?.let { entity.developer = it }
-            dto.meanScore?.let { entity.meanScore = it }
+            update.externalId?.let { entity.externalId = it }
+            update.cover?.let { entity.cover = it }
+            update.name?.let { entity.name = it }
+            update.summary?.let { entity.summary = it }
+            update.developer?.let { entity.developer = it }
+            update.meanScore?.let { entity.meanScore = it }
 
-            if (dto.platform != null) {
+            if (update.platform != null) {
                 GamePlatformsTable.deleteWhere { gameId eq javaUuid }
-                val distinctPlatforms = dto.platform.distinct()
+                val distinctPlatforms = update.platform.distinct()
                 if (distinctPlatforms.isNotEmpty()) {
                     GamePlatformsTable.batchInsert(distinctPlatforms) { p ->
                         this[GamePlatformsTable.gameId] = entity.id

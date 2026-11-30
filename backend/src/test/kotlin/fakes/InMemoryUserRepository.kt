@@ -1,7 +1,7 @@
 package gg.pearl.fakes
 
-import gg.pearl.dto.UpdateUserDTO
 import gg.pearl.model.User
+import gg.pearl.model.UserUpdate
 import gg.pearl.repository.UserRepository
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.uuid.Uuid
@@ -40,11 +40,11 @@ class InMemoryUserRepository : UserRepository {
         return user
     }
 
-    override suspend fun updateUser(id: Uuid, dto: UpdateUserDTO): User? {
+    override suspend fun updateUser(id: Uuid, update: UserUpdate): User? {
         val existing = storage[id] ?: return null
         val updated = existing.copy(
-            name = dto.name ?: existing.name,
-            email = dto.email ?: existing.email
+            name = update.name ?: existing.name,
+            email = update.email ?: existing.email
         )
         storage[id] = updated
         return updated
